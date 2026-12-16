@@ -252,10 +252,12 @@ useEffect(() => {
     loadMessages();
 
     // Connect WebSocket
-    const websocketUrl =
-      `ws://127.0.0.1:8000/ws/chats/` +
-      `${selectedChat.chat_id}` +
-      `?token=${encodeURIComponent(token)}`;
+    const WS_URL = process.env.NEXT_PUBLIC_API_URL.replace(/^http/, "ws");
+
+const websocketUrl =
+  `${WS_URL}/ws/chats/` +
+  `${selectedChat.chat_id}` +
+  `?token=${encodeURIComponent(token)}`;
 
     const websocket = new WebSocket(websocketUrl);
 
