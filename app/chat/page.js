@@ -236,7 +236,11 @@ useEffect(() => {
 
         // Backend returns newest first.
         // Reverse to display oldest first in the conversation.
-        setMessages([...messageData].reverse());
+        setMessages(
+  [...messageData].sort(
+    (a, b) => Number(a.id) - Number(b.id)
+  )
+);
       } catch (error) {
         if (!isActive) return;
 
@@ -330,14 +334,36 @@ setMessages((previousMessages) => {
     );
 
     if (temporaryIndex !== -1) {
-      const updatedMessages = [...previousMessages];
-      updatedMessages[temporaryIndex] = data;
-      return updatedMessages;
+  const updatedMessages = [...previousMessages];
+  updatedMessages[temporaryIndex] = data;
+
+  return updatedMessages.sort(
+    (a, b) => {
+      const idA = String(a.id);
+      const idB = String(b.id);
+
+      // Keep temporary messages at the end.
+      if (idA.startsWith("local-")) return 1;
+      if (idB.startsWith("local-")) return -1;
+
+      return Number(idA) - Number(idB);
     }
+  );
+}
   }
 
   // Otherwise, add the incoming message normally.
-  return [...previousMessages, data];
+  return [...previousMessages, data].sort(
+  (a, b) => {
+    const idA = String(a.id);
+    const idB = String(b.id);
+
+    if (idA.startsWith("local-")) return 1;
+    if (idB.startsWith("local-")) return -1;
+
+    return Number(idA) - Number(idB);
+  }
+);
 });
       } catch (error) {
         console.error(
